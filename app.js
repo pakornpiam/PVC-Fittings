@@ -77,15 +77,19 @@ function buildElbow(angleDeg, p) {
   const bores = [...place(portBoreZ(p), [0, 0, 0], [0, 0, 0])];
 
   // bend: exact torus segment (revolved circle), placed so it starts at
-  // (0,0,sock) heading +Z and ends at P(aRad) heading (sin a, 0, cos a)
-  const bendTube = r => {
+  // (0,0,sock) heading +Z and ends at P(aRad) heading (sin a, 0, cos a).
+  // The bore gets a couple extra degrees of sweep so its end cap runs past
+  // the far socket's shoulder plane instead of just touching it — floating
+  // point drift between the two independently-derived transforms otherwise
+  // leaves a sliver of un-subtracted material right at that seam.
+  const bendTube = (r, extraDeg = 0) => {
     const c0 = tk(M.CrossSection.circle(r, SEG));
     const cs = tk(c0.translate([Rc, 0]));
-    const t = tk(M.Manifold.revolve(cs, SEG, angleDeg));
+    const t = tk(M.Manifold.revolve(cs, SEG, angleDeg + extraDeg));
     return tr(rot(rot(t, [0, 0, 180]), [-90, 0, 0]), [Rc, 0, p.sock]);
   };
   outer.push(bendTube(p.rOut));
-  bores.push(bendTube(p.rFlow));
+  bores.push(bendTube(p.rFlow, 2));
 
   // second socket: straight extension from the bend end
   const Pe = P(aRad);
