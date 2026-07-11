@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PVC Fitting Generator — STL for 3D Printing</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+    "manifold-3d": "https://cdn.jsdelivr.net/npm/manifold-3d@3/manifold.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="sidebar">
+  <h1>🔩 PVC Fitting Generator</h1>
+  <p class="subtitle">Parametric pipe fittings — couplings, reducers, elbows, tees, 3-way corners. Adjustable size, wall &amp; fit. Binary STL export for Bambu Lab.</p>
+
+  <div class="section">
+    <h2>Fitting</h2>
+    <label>Type
+      <select id="type">
+        <option value="coupling">Straight coupling</option>
+        <option value="reducer" selected>Reducer</option>
+        <option value="elbow45">45&deg; elbow</option>
+        <option value="elbow90">90&deg; elbow</option>
+        <option value="tee">Tee (3-way)</option>
+        <option value="corner">3-way corner</option>
+        <option value="cap">End cap</option>
+      </select>
+    </label>
+    <label>Pipe outer &Oslash; A
+      <select id="sizeA">
+        <option value="20">20 mm</option>
+        <option value="25">25 mm</option>
+        <option value="32" selected>32 mm</option>
+        <option value="40">40 mm</option>
+        <option value="50">50 mm</option>
+        <option value="63">63 mm</option>
+        <option value="custom">Custom…</option>
+      </select>
+    </label>
+    <label id="customARow" style="display:none">Custom A (mm) <input id="customA" type="number" value="30" min="10" max="120" step="0.5"></label>
+    <label id="sizeBRow">Pipe outer &Oslash; B
+      <select id="sizeB">
+        <option value="20" selected>20 mm</option>
+        <option value="25">25 mm</option>
+        <option value="32">32 mm</option>
+        <option value="40">40 mm</option>
+        <option value="50">50 mm</option>
+        <option value="63">63 mm</option>
+        <option value="custom">Custom…</option>
+      </select>
+    </label>
+    <label id="customBRow" style="display:none">Custom B (mm) <input id="customB" type="number" value="30" min="10" max="120" step="0.5"></label>
+  </div>
+
+  <div class="section">
+    <h2>Socket Fit</h2>
+    <label>Clearance / side <input id="clr" type="number" value="0.15" min="0" max="0.6" step="0.05"></label>
+    <label class="check"><input type="checkbox" id="sockAuto" checked> Auto socket depth</label>
+    <label>Socket depth (mm) <input id="sockDepth" type="number" value="22" min="6" max="60" step="0.5" disabled></label>
+    <label id="shoulderRow">Pipe stop shoulder <input id="shoulder" type="number" value="2" min="0" max="6" step="0.5"></label>
+  </div>
+
+  <div class="section">
+    <h2>Body</h2>
+    <label>Wall thickness <input id="wall" type="number" value="3" min="1.2" max="8" step="0.2"></label>
+    <label class="check" id="bendAutoRow"><input type="checkbox" id="bendAuto" checked> Auto bend radius</label>
+    <label id="bendRow">Bend radius (mm) <input id="bendR" type="number" value="26" min="5" max="120" step="1" disabled></label>
+    <label>Resolution
+      <select id="res">
+        <option value="48">Draft</option>
+        <option value="96" selected>Standard</option>
+        <option value="144">Fine</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="section">
+    <h2>View</h2>
+    <label class="check"><input type="checkbox" id="cutaway"> Cutaway (section view)</label>
+  </div>
+
+  <div id="warnings"></div>
+
+  <div class="section">
+    <h2>Dimensions</h2>
+    <div class="info" id="info">Loading geometry engine…</div>
+  </div>
+
+  <div class="buttons"><button id="dl">&#11015; Download STL</button></div>
+
+  <p class="hint">Size = pipe outer diameter (the 内径 number on fitting charts) — the socket slides over the pipe.
+  Print in PETG or ASA with 4+ walls / 40%+ infill for wet use. Printed fittings suit drainage,
+  low-pressure and furniture builds — not pressurized supply lines. Seal joints with silicone;
+  PVC solvent cement will not bond to printed plastic.</p>
+</div>
+<div id="viewport"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
